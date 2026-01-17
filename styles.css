@@ -1,0 +1,908 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background-color: #ffffff; /* 还原：恢复白色背景 */
+    color: #000000;
+    /* 还原：移除之前的 flex 居中和全屏限制，恢复默认流式布局 */
+}
+
+/* ===== 字体声明 ===== */
+@font-face {
+    font-family: 'PP Rader';
+    src: url('./fonts/PPRader-Regular.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'ZNVT9';
+    src: url('./fonts/ZNVT9.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* ===== 全局字体强制应用 ===== */
+label, span {
+    font-family: 'ZNVT9', sans-serif !important;
+    color: #9AA3A9 !important;
+}
+
+/* ===== 控制栏标签颜色（强制深灰色） ===== */
+/* 修改：移除可能导致冲突的类 */
+.pixel-shape-label,
+.preset-header {
+    color: #9AA3A9 !important;
+    font-family: 'ZNVT9', sans-serif !important;
+}
+
+/* 专门针对控制栏标签和数值的样式覆盖 */
+/* 使用 class 选择器 + !important 来覆盖全局 tag 选择器 */
+.control-label,
+.control-value,
+.xy-pad-label,
+.label-row label,
+.label-row span {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+    font-weight: 500 !important; /* Medium weight */
+    color: #9AA3A9 !important;
+}
+
+/* ===== 模块 1: 全局容器与排版 ===== */
+
+/* 全局顶部导航栏 */
+.global-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 9999;
+    padding: 20px;
+    display: flex;
+    gap: 10px;
+    pointer-events: none; /* 让鼠标事件透过空白区域，不遮挡下层点击 */
+}
+
+.global-nav a {
+    pointer-events: auto; /* 恢复链接的可点击性 */
+    font-family: 'PP Rader', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: normal; /* Regular */
+    font-size: 22px;
+    letter-spacing: 0.04em;
+    color: #FFFFFF; /* 白色文字 */
+    text-decoration: none;
+    background-color: transparent;
+    border: 1px solid #FFFFFF; /* 白色边框 */
+    border-radius: 30px; /* 胶囊形状 */
+    padding: 7px 20px 0px 20px;
+    outline: none;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(2px); /* 轻微磨砂，增强可读性 */
+}
+
+.global-nav a:hover {
+    background-color: #FFFFFF;
+    color: #000000;
+}
+
+/* ABOUT 胶囊悬停时为 #FF00FF */
+.global-nav a[href="about.html"]:hover {
+    background-color: #FF00FF;
+    color: #FFFFFF;
+    border: none;
+}
+
+/* TYPETOOL 胶囊悬停时为 #00FF11 */
+.global-nav a[href="index.html"]:hover {
+    background-color: #00d80e;
+    color: #FFFFFF;
+    border: none;
+}
+
+/* TYPETOOL 胶囊点击后保持 #00FF11，无边框 */
+.global-nav a[href="index.html"]:active,
+.global-nav a[href="index.html"].active {
+    background-color: #00d80e !important;
+    color: #FFFFFF !important;
+    border: none !important;
+}
+
+/* ABOUT 胶囊点击后保持 #FF00FF，无边框 */
+.global-nav a[href="about.html"]:active,
+.global-nav a[href="about.html"].active {
+    background-color: #FF00FF !important;
+    color: #FFFFFF !important;
+    border: none !important;
+}
+
+#container {
+    display: grid;
+    /* 修改：左侧列宽改为 238px (280px * 0.85)，右侧自适应 */
+    grid-template-columns: 238px 1fr;
+    height: 100vh;
+    width: 100vw;
+    position: relative;
+    overflow: hidden;
+    /* 还原：移除整体缩放、圆角和阴影 */
+    transform: none;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+aside {
+    background-color: var(--panel-bg-color);
+    color: var(--text-color);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    /* 关键修改：保持逻辑宽度 280px，但通过 scale 缩小显示 */
+    width: 280px; 
+    /* 关键修改：放大高度以抵消 scale 带来的缩小，确保视觉上占满 100vh (100 / 0.85 ≈ 117.65) */
+    height: 117.65vh; 
+    position: relative;
+    padding: 20px;
+    /* 为固定导航栏留出空间 (20px top + 30px nav height + 20px gap) */
+    padding-top: 70px; 
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    border-right: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    
+    /* 新增：仅缩放侧边栏 */
+    transform: scale(0.85);
+    transform-origin: top left;
+}
+
+/* 隐藏 Webkit 浏览器的滚动条 */
+aside::-webkit-scrollbar {
+    display: none;
+}
+
+#controls {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    /* 修改：保持无 gap，由子元素 margin 控制 */
+    gap: 0;
+}
+
+#preview, #typing {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    width: 100%;
+    height: 100%;
+}
+
+#typing {
+    position: relative;
+    cursor: text;
+}
+
+#main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+    overflow: auto;
+    background-color: #ffffff;
+}
+
+svg {
+    overflow: visible;
+    width: 100%;
+    height: auto;
+}
+
+.grid line {
+    stroke: none;
+}
+
+svg.showGrid .grid line {
+    stroke: gray !important;
+}
+
+/* ===== 模块 2: 可折叠面板头部 (Accordion Header) ===== */
+
+/* 使用 <details> 和 <summary> 的原生HTML5实现 */
+details {
+    /* 修改：移除之前的 margin-top: 32px */
+    margin-top: 0;
+    /* 修改：增加 margin-bottom: 8px，保持收起时的基础呼吸感 */
+    margin-bottom: 8px;
+    position: relative;
+    background-color: var(--panel-bg-color);
+    color: var(--text-color);
+}
+
+details > summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 1px 16px;
+    background-color: var(--panel-bg-color);
+    font-family: 'ZNVT9', sans-serif !important;
+    font-weight: 0;
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: 0px;
+    border-radius: 999px;
+    /* 修改：使用变量控制边框颜色，默认值为 #9AA3A9 */
+    border: 1px solid var(--summary-text-color, #9AA3A9);
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    overflow: hidden;
+    user-select: none;
+    /* 修改：移除了 color 的 transition，避免过渡冲突 */
+    transition: background-color 0.3s ease, border-radius 0.3s ease, margin-bottom 0.3s ease;
+    margin-bottom: 0;
+    color: var(--summary-text-color, #9AA3A9) !important;
+}
+
+details > summary::-webkit-details-marker {
+    display: none;
+}
+
+/* 激活/展开状态 - 强制黑字灰底 */
+details[open] > summary {
+    background-color: #9AA3A9 !important;
+    color: #000000 !important;
+    border-color: transparent !important;
+    border-radius: 999px !important;
+    /* 修改：从 24px 减少到 16px，使展开后的上方间距小一点点 */
+    margin-bottom: 16px !important;
+    font-family: 'ZNVT9', sans-serif !important;
+    font-weight: 0 !important;
+    font-size: 30px !important;
+}
+
+/* 强制展开状态下的所有子元素也为黑色 */
+details[open] > summary * {
+    color: #000000 !important;
+    font-family: 'ZNVT9', sans-serif !important;
+}
+
+/* ===== 模块 3: 面板内容区域 (Content Panel) ===== */
+
+/* 单行控制项的容器 */
+.control-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    /* 修改：统一内部垂直间距为 20px */
+    margin-bottom: 20px !important;
+}
+
+.control-row:last-child {
+    margin-bottom: 0;
+}
+
+/* 标签 - 左侧 */
+.control-label {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+    flex-basis: 100px;
+}
+
+/* 滑块容器 - 中间 */
+.control-slider {
+    flex: 1;
+    min-width: 60px;
+    background-color: #1a1a1a;
+    padding: 8px;
+    border-radius: 4px;
+}
+
+input[type="range"] {
+    width: 100%;
+    height: 12px; /* 设置足够高度容纳滑块，偶数高度有助于垂直居中 */
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    margin: 0;
+    display: block;
+}
+
+/* Webkit (Chrome, Safari, Edge) */
+input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 0px !important; /* 轨道高度设为0，只靠边框显示 */
+    background: transparent;
+    border-bottom: 1px solid #555555; /* 使用边框绘制绝对 1px 线 */
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-color);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    margin-top: -5px; /* (0px轨道高度 - 10px滑块高度) / 2 = -5px */
+}
+
+/* Firefox */
+input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: 0px !important;
+    background: transparent;
+    border-bottom: 1px solid #555555; /* 使用边框绘制 */
+    border-radius: 0;
+}
+
+input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-color);
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    /* Firefox thumb 自动居中于 track，不需要负 margin */
+}
+
+/* 数值显示 - 右侧 */
+.control-value {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: auto;
+    min-width: 40px;
+    text-align: right;
+}
+
+/* ===== 模块 4: XY 坐标轴控制器 (XY Pad Component) ===== */
+
+.xy-pad-wrapper {
+    padding: 10px 16px;
+    margin-bottom: 8px;
+}
+
+.xy-pad-label {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-color);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.xy-pad-container {
+    width: 140px;
+    height: 140px;
+    background-color: var(--panel-bg-color);
+    border: 1px solid var(--text-color);
+    border-radius: 4px;
+    position: relative;
+    cursor: crosshair;
+    margin: 0 auto;
+}
+
+/* 水平中线 */
+.xy-pad-axis-h {
+    position: absolute;
+    width: 100%;
+    height: 1px;
+    background-color: var(--text-color);
+    top: 50%;
+    left: 0;
+    pointer-events: none;
+}
+
+/* 竖直中线 */
+.xy-pad-axis-v {
+    position: absolute;
+    width: 1px;
+    height: 100%;
+    background-color: var(--text-color);
+    left: 50%;
+    top: 0;
+    pointer-events: none;
+}
+
+/* 拖拽手柄 */
+.xy-pad-handle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background-color: var(--text-color);
+    border-radius: 50%;
+    border: none;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    pointer-events: auto;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.xy-pad-handle:active {
+    cursor: grabbing;
+}
+
+/* 坐标标记 */
+.xy-pad-labels {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    color: var(--text-color);
+}
+
+.xy-pad-label-top {
+    position: absolute;
+    top: -15px;
+    right: 0;
+    font-size: 10px;
+}
+
+.xy-pad-label-right {
+    position: absolute;
+    bottom: 0;
+    right: -18px;
+    font-size: 10px;
+}
+
+/* ===== 底部导航 (Bottom Navigation) ===== */
+
+#footer {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-start;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.capsule-btn {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--text-color);
+    background-color: transparent;
+    border: 1px solid var(--text-color);
+    border-radius: 50px;
+    padding: 6px 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.2s ease;
+    outline: none;
+    line-height: 1.2;
+}
+
+@keyframes jelly {
+    0% { transform: scale(1, 1); }
+    30% { transform: scale(1.25, 0.75); }
+    40% { transform: scale(0.75, 1.25); }
+    50% { transform: scale(1.15, 0.85); }
+    65% { transform: scale(0.95, 1.05); }
+    75% { transform: scale(1.05, 0.95); }
+    100% { transform: scale(1, 1); }
+}
+
+.capsule-btn:hover {
+    background-color: var(--text-color);
+    color: var(--panel-bg-color);
+    border-color: var(--text-color);
+    animation: jelly 0.6s ease-in-out;
+}
+
+.capsule-btn:active {
+    background-color: #E8E8E8;
+    color: #000000;
+}
+
+/* ===== 其他元素 ===== */
+
+select {
+    width: 100%;
+    padding: 8px 12px;
+    margin: 8px 0;
+    border: 1px solid #CCCCCC;
+    border-radius: 4px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+    color: #333333;
+}
+
+details[open] select {
+    background-color: #f5f5f5;
+}
+
+select:hover {
+    border-color: #999999;
+}
+
+select:focus {
+    outline: none;
+    border-color: #0066cc;
+    box-shadow: 0 0 4px rgba(0, 102, 204, 0.5);
+}
+
+input[type="color"] {
+    width: 100%;
+    height: 40px;
+    padding: 2px;
+    border: 1px solid #CCCCCC;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 8px 0;
+}
+
+input[type="color"]:hover {
+    border-color: #999999;
+}
+
+input[type="color"]:focus {
+    outline: none;
+    border-color: #0066cc;
+    box-shadow: 0 0 4px rgba(0, 102, 204, 0.5);
+}
+
+/* ===== 重构：颜色面板色块样式 ===== */
+.color-palette-input {
+    -webkit-appearance: none;
+    appearance: none;
+    background: none;
+    border: none !important;
+    padding: 0 !important;
+    height: 100% !important; /* 填满父容器 */
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    z-index: 1; /* 位于背景层之上 */
+    cursor: pointer;
+}
+
+.color-palette-input::-webkit-color-swatch-wrapper {
+    padding: 0; 
+}
+
+.color-palette-input::-webkit-color-swatch {
+    border: 1px solid #555555; 
+    border-radius: 2px;
+}
+
+.color-palette-input::-moz-color-swatch {
+    border: 1px solid #555555;
+    border-radius: 2px;
+}
+
+/* 透明背景样式 (红斜线) */
+.transparency-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    border: 1px solid #555555;
+    border-radius: 2px;
+    background-color: #ffffff;
+    /* 绘制红斜线: 线性渐变模拟 */
+    background-image: linear-gradient(to top right, 
+        transparent calc(50% - 1.5px), 
+        #ff0000 calc(50% - 1.5px), 
+        #ff0000 calc(50% + 1.5px), 
+        transparent calc(50% + 1.5px)
+    );
+}
+
+/* 一键透明按钮样式 */
+.clear-color-btn {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 16px; 
+    height: 16px;
+    border-radius: 50%;
+    background-color: #ffffff;
+    border: 1px solid #999;
+    z-index: 2; /* 最上层 */
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    opacity: 0; /* 默认隐藏 */
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    
+    /* 按钮内部的红斜线图标 */
+    background-image: linear-gradient(45deg, 
+        transparent 42%, 
+        red 42%, 
+        red 58%, 
+        transparent 58%
+    );
+}
+
+.clear-color-btn:hover {
+    transform: scale(1.1);
+}
+
+/* 鼠标悬停在颜色块上时显示透明按钮 */
+.color-input-wrapper:hover .clear-color-btn {
+    opacity: 1;
+}
+
+/* ===== 预设面板 ===== */
+
+#preset-panel {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--panel-bg-color);
+    border: 1px solid var(--text-color);
+    border-radius: 8px;
+    padding: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    z-index: 200;
+    min-width: 200px;
+}
+
+.preset-header {
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    color: var(--text-color);
+    border-bottom: 1px solid var(--text-color);
+    padding-bottom: 8px;
+}
+
+#preset-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.preset-btn {
+    padding: 8px 14px;
+    background: transparent;
+    border: 1px solid var(--text-color);
+    border-radius: 50px;
+    font-size: 12px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    color: var(--text-color);
+}
+
+.preset-btn:hover {
+    background: var(--text-color);
+    color: var(--panel-bg-color);
+    border-color: var(--text-color);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(255, 255, 255, 0.2);
+}
+
+.preset-btn.active {
+    background: var(--text-color);
+    color: var(--panel-bg-color);
+    border-color: var(--text-color);
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.3);
+}
+
+/* 隐藏预设 3 (预设1现在是主预设，已显示) */
+#preset-buttons > :nth-child(3) {
+    display: none;
+}
+
+/* ===== 滚动条美化 ===== */
+
+aside::-webkit-scrollbar {
+    display: none;
+}
+
+aside::-webkit-scrollbar-track {
+    background: #1a1a1a;
+}
+
+aside::-webkit-scrollbar-thumb {
+    background: #444444;
+    border-radius: 3px;
+}
+
+aside::-webkit-scrollbar-thumb:hover {
+    background: #555555;
+}
+
+/* ===== 新增：Advanced Controls 区域 ===== */
+
+.advanced-controls-section {
+    margin-bottom: 12px;
+    position: relative;
+    background-color: var(--panel-bg-color);
+    color: var(--text-color);
+}
+
+.advanced-controls-header {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 16px;
+    background-color: var(--panel-bg-color);
+    color: var(--text-color);
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    border-radius: 50px;
+    border: 1px solid var(--text-color);
+    outline: none;
+    display: inline-block;
+    width: fit-content;
+    overflow: hidden;
+    user-select: none;
+    transition: all 0.3s ease;
+    margin-bottom: 12px;
+}
+
+.advanced-controls-header:hover {
+    background-color: var(--text-color);
+    color: var(--panel-bg-color);
+    border-radius: 50px;
+    border: 1px solid transparent;
+}
+
+.advanced-controls-content {
+    display: none;
+}
+
+.advanced-controls-content.open {
+    display: block;
+}
+
+/* ===== Pixel Shape Icon Buttons ===== */
+
+.pixel-shape-group {
+    display: flex;
+    gap: 8px;
+    padding: 8px 16px;
+    margin-bottom: 8px;
+    align-items: center;
+}
+
+.pixel-shape-label {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    color: var(--text-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.pixel-shape-buttons {
+    display: flex;
+    gap: 8px;
+    flex: 1;
+}
+
+.pixel-shape-btn {
+    width: 36px;
+    height: 36px;
+    border: 2px solid var(--text-color);
+    background-color: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.pixel-shape-btn:hover {
+    border-color: var(--text-color);
+    box-shadow: 0 2px 4px rgba(255, 255, 255, 0.2);
+}
+
+.pixel-shape-btn.active {
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+}
+
+/* 圆形图标 */
+.pixel-shape-btn.circle-btn::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.pixel-shape-btn.circle-btn {
+    color: var(--text-color);
+}
+
+.pixel-shape-btn.circle-btn.active {
+    color: var(--panel-bg-color);
+}
+
+/* 方形图标 */
+.pixel-shape-btn.square-btn::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+}
+
+.pixel-shape-btn.square-btn {
+    color: var(--text-color);
+}
+
+.pixel-shape-btn.square-btn.active {
+    color: var(--panel-bg-color);
+}
+
+/* ===== 恢复播放按钮样式 ===== */
+
+.offset-play-btn {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    padding: 0;
+    background-color: transparent;
+    color: var(--text-color);
+    border: 1px solid var(--text-color);
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.offset-play-btn:hover {
+    background-color: #444444;
+    border-color: var(--text-color);
+    box-shadow: 0 2px 4px rgba(255, 255, 255, 0.2);
+}
+
+.offset-play-btn.playing {
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+    color: var(--panel-bg-color);
+}
+
+.offset-play-btn.playing:hover {
+    background-color: #E8E8E8;
+    border-color: #E8E8E8;
+    color: var(--panel-bg-color);
+}
+
+:root {
+    --panel-bg-color: #000000;
+    --text-color: #FFFFFF;
+}

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitmap Font Generator</title>
+    <!-- Importing the styles -->
+    <link rel="stylesheet" href="styles.css"></link>
+    <script type="text/javascript" src="vendor/lodash.js"></script>
+</head>
+<body>
+    <div id="container">
+        <!-- Your Contents -->
+        <aside>
+            <div id="controls"></div>
+            <div id="footer"></div>
+        </aside>
+
+        <main id="main">
+   
+            <!-- Preview glyph -->
+            <section id="typing" contenteditable="false">
+                <svg viewBox="0 0 1000 1000" id="svg-text"></svg>
+                
+                <!-- Grid Controller Overlay -->
+                <div id="grid-controller">
+                    <div id="horizontal-lines"></div>
+                    <div id="vertical-lines"></div>
+                </div>
+            </section>
+
+            <!-- 预设控制栏 -->
+            <div id="preset-panel">
+                <div class="preset-header">预设</div>
+                <div id="preset-buttons"></div>
+            </div>
+
+        </main>
+    </div>
+    <!-- Importing the script at the bottom! -->
+     <!-- This is our Font file -->
+    <script type="text/javascript" src="scripts/font.js"></script>
+    <!-- This is our pixel shape -->
+    <script type="text/javascript" src="scripts/renderPixel.js"></script>
+    <!-- This includes the main logic for rendering glyphs -->
+    <script type="text/javascript" src="scripts/script.js"></script>
+
+    <!-- Interactive Parts -->
+    
+    <!-- This is our controls file – it affects the rendering of our glyphs -->
+    <script type="text/javascript" src="scripts/controls.js"></script>
+    <!-- Grid Controller -->
+    <script type="text/javascript" src="scripts/gridController.js"></script>
+    <!-- 预设管理器 -->
+    <script type="text/javascript" src="scripts/presets.js"></script>
+    <!--  -->
+    <script type="text/javascript" src="scripts/download.js"></script>
+</body>
+</html>
